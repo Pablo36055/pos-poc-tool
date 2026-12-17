@@ -24,6 +24,8 @@ fi
 if grep -q '^SESSION_SECRET=$' .env; then
   sed -i "s/^SESSION_SECRET=$/SESSION_SECRET=$(openssl rand -hex 32)/" .env
 fi
+# Container laufen als uid 10001: Schluessel ihm geben (ohne sudo, ueber Docker)
+docker run --rm -v "$PWD/secrets:/s" alpine chown 10001 /s/graph_cert.pem
 thumb=$(openssl x509 -in secrets/cert.pem -noout -fingerprint -sha1 | sed 's/.*=//;s/://g')
 if grep -q '^CLIENT_CERT_THUMBPRINT=$' .env; then
   sed -i "s/^CLIENT_CERT_THUMBPRINT=$/CLIENT_CERT_THUMBPRINT=$thumb/" .env

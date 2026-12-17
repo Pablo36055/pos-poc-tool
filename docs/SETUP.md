@@ -114,7 +114,7 @@ Alte Backups werden bewusst nicht automatisch gelöscht. Einmal pro Quartal eine
 
 1. **DNS:** A-Eintrag `iscc.360jetfuel.com` → IP des Servers (bei dem, der die Domain 360jetfuel.com verwaltet).
 2. **Entra:** App-Registrierungen → PoS-PoC-Ablage → Authentifizierung → Plattform „Web“ hinzufügen → Umleitungs-URI `https://iscc.360jetfuel.com/auth/callback`. Keine Tokens für implizite Flows ankreuzen.
-3. **.env auf dem Server:** `PUBLIC_HOST`, `PUBLIC_URL`, `ADMIN_EMAILS` (die eigene Adresse) und `TRAEFIK_NETWORK` setzen. Den Netznamen zeigt `docker network ls` (das Netz, in dem der Traefik-Container hängt).
+3. **.env auf dem Server:** `PUBLIC_HOST`, `PUBLIC_URL` und `ADMIN_EMAILS` (die eigene Adresse) setzen. Traefik bringt `docker-compose.public.yml` selbst mit (Ports 80/443).
 4. Starten:
    ```bash
    cd ~/pos-poc-tool && git pull && cd deploy
