@@ -160,6 +160,34 @@ class Protokoll(Base):
     neu: Mapped[dict | None] = mapped_column(JSON)
 
 
+class Rolle(StrEnum):
+    ADMIN = "Admin"            # Nutzer und Rollen verwalten, alles sehen
+    COMPLIANCE = "Compliance"  # pruefen, freigeben, weitergeben
+    LESEN = "Lesen"            # Register und Dokumente ansehen, exportieren
+    AUDITOR = "Auditor"        # befristet lesen, inkl. Protokoll
+
+
+class Nutzer(Base):
+    """Jeder Mitarbeiter mit Konto im Tenant kann sich anmelden; ohne Rolle sieht er nichts."""
+    __tablename__ = "nutzer"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str] = mapped_column(String(320), unique=True, index=True)
+    name: Mapped[str | None] = mapped_column(String(200))
+    entra_oid: Mapped[str | None] = mapped_column(String(64))
+    rolle: Mapped[Rolle | None] = mapped_column(Enum(Rolle, native_enum=False))
+    gueltig_bis: Mapped[date | None] = mapped_column(Date)  # z.B. fuer Auditoren
+    aktiv: Mapped[bool] = mapped_column(Boolean, default=True)
+    erstellt_am: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc)
+    letzter_login: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    def darf(self, *rollen: "Rolle", heute: date | None = None) -> bool:
+        if not self.aktiv or self.rolle is None:
+            return False
+        if self.gueltig_bis and (heute or date.today()) > self.gueltig_bis:
+            return False
+        return self.rolle in rollen
+
+
 class SyncStand(Base):
     """Delta-Link je Postfachordner, damit nur Neues abgeholt wird."""
     __tablename__ = "sync_stand"

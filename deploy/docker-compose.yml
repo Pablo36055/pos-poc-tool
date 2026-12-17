@@ -28,7 +28,9 @@ services:
     env_file: ../.env
     environment:
       STORAGE_DIR: /data/originals
+      CLIENT_CERT_PATH: /run/secrets/graph_cert.pem
     volumes: [originals:/data/originals:ro]
+    secrets: [graph_cert.pem]
     # Phase 1: nur lokal auf dem Server erreichbar (SSH-Tunnel). Oeffentlich erst mit Entra-Login (Phase 3).
     ports: ["127.0.0.1:8000:8000"]
     depends_on: [db]

@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block content %}
+<h2>Register {% if f.status == "Pruefliste" %}· Prüfliste{% endif %}</h2>
+<p class="muted">{{ docs|length }} Dokumente angezeigt{% if offen %} · <a href="/pruefliste">{{ offen }} warten auf Prüfung</a>{% endif %}</p>
+<form class="inline box" method="get">
+<select name="typ"><option value="">Typ: alle</option>{% for t in DokTyp %}<option {{ "selected" if f.typ==t.value }}>{{ t.value }}</option>{% endfor %}</select>
+<select name="status"><option value="">Status: alle</option>{% for t in Status %}<option {{ "selected" if f.status==t.value }}>{{ t.value }}</option>{% endfor %}</select>
+<select name="bereich"><option value="">Bereich: alle</option>{% for t in Bereich %}<option {{ "selected" if f.bereich==t.value }}>{{ t.value }}</option>{% endfor %}</select>
+<input name="q" value="{{ f.q }}" placeholder="Nummer, Empfänger, Flughafen, Periode">
+<button>Filtern</button> <a href="/">zurücksetzen</a></form>
+<table><tr><th>#</th><th>Typ</th><th>Nummer</th><th>Lieferant</th><th>Empfänger</th><th>Kunde</th><th>Flughafen/Land</th><th>Periode</th><th>Menge</th><th>Bereich</th><th>Status</th></tr>
+{% for d in docs %}<tr>
+<td><a href="/dokument/{{ d.id }}">{{ d.id }}</a></td><td>{{ d.typ.value }}</td><td>{{ d.nummer or "" }}</td>
+<td>{{ parteien.get(d.lieferant_id, "") }}</td><td>{{ d.empfaenger_name or "" }}</td><td>{{ parteien.get(d.kunde_id, "") }}</td>
+<td>{{ d.flughafen_land or "" }}</td><td>{{ d.periode_label or "" }}</td><td>{{ d.menge or "" }} {{ d.einheit or "" }}</td>
+<td>{% if d.weitergebbar == False %}<span class="nogo">nicht weitergeben</span>{% else %}{{ d.bereich.value }}{% endif %}</td>
+<td><span class="pill {{ d.status.value }}">{{ d.status.value }}</span></td></tr>
+{% else %}<tr><td colspan="11" class="muted">Noch keine Dokumente. Sie erscheinen, sobald der Abholer das SAF-Postfach lesen darf.</td></tr>{% endfor %}
+</table>{% endblock %}

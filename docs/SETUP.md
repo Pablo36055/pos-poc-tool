@@ -109,3 +109,17 @@ docker compose run --rm -v /pfad/SAF_Nachweisregister.xlsx:/tmp/r.xlsx api pytho
 ```
 
 Alte Backups werden bewusst nicht automatisch gelöscht. Einmal pro Quartal eine Wiederherstellung auf einem Testsystem prüfen und im ISCC-Log festhalten.
+
+## 7. Oberfläche öffentlich mit Login (Phase 3)
+
+1. **DNS:** A-Eintrag `iscc.360jetfuel.com` → IP des Servers (bei dem, der die Domain 360jetfuel.com verwaltet).
+2. **Entra:** App-Registrierungen → PoS-PoC-Ablage → Authentifizierung → Plattform „Web“ hinzufügen → Umleitungs-URI `https://iscc.360jetfuel.com/auth/callback`. Keine Tokens für implizite Flows ankreuzen.
+3. **.env auf dem Server:** `PUBLIC_HOST`, `PUBLIC_URL`, `ADMIN_EMAILS` (die eigene Adresse) und `TRAEFIK_NETWORK` setzen. Den Netznamen zeigt `docker network ls` (das Netz, in dem der Traefik-Container hängt).
+4. Starten:
+   ```bash
+   cd ~/pos-poc-tool && git pull && cd deploy
+   docker compose -f docker-compose.yml -f docker-compose.public.yml --env-file ../.env up -d --build api
+   ```
+5. Unter `https://iscc.360jetfuel.com` mit dem Microsoft-Konto anmelden. Wer in `ADMIN_EMAILS` steht, ist beim ersten Login Admin und vergibt unter „Nutzer & Rollen“ allen anderen Zugang.
+
+Rollen: **Admin** (Nutzer verwalten), **Compliance** (prüfen, weitergeben), **Lesen** (ansehen, herunterladen), **Auditor** (befristet lesen inkl. Protokoll). Jeder Download und jede Rollenänderung steht im Protokoll. Ein gesperrtes Microsoft-Konto kann sich nicht mehr anmelden; im Tool zusätzlich auf „gesperrt“ setzen.

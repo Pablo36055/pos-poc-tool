@@ -4,7 +4,7 @@ Holt Proofs of Sustainability (PoS) und Proofs of Compliance (PoC) automatisch a
 
 Plan und Architektur: [PoS/PoC-Ablagetool ab 2027](https://claude.ai/artifact/ETYscfJdsJ7dGbDDhXBNKD). Compliance-Grundlage: „ISCC certification: key insights and plan to the audit“ v5 (13.11.2026).
 
-## Stand: Phase 1
+## Stand: Phase 1 fertig, Phase 3 (Oberfläche) fertig, Phase 2 (PDF-Auslese) offen
 
 | Baustein | Datei | Status |
 | --- | --- | --- |
@@ -14,7 +14,8 @@ Plan und Architektur: [PoS/PoC-Ablagetool ab 2027](https://claude.ai/artifact/ET
 | Import des 2026-Excel-Registers | `app/import_2026.py` | fertig |
 | Grobe Typerkennung (PoC/PoS/SDS) aus Dateiname und Betreff | `app/classify.py` | fertig |
 | PDF-Auslese und die drei PoC-Prüfungen | | Phase 2 |
-| Web-Oberfläche mit Entra-Login und Rollen | | Phase 3 |
+| Web-Oberfläche: Register, Prüfliste, Dokumentansicht, Download mit Protokoll | `app/web.py`, `app/templates/` | fertig |
+| Login über Microsoft (nur eigener Tenant), Nutzer- und Rollenverwaltung in der Oberfläche | `app/auth.py`, `/nutzer` | fertig |
 
 ## ISCC-Grundsätze im Code
 

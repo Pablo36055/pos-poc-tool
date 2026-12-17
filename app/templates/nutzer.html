@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block content %}
+<h2>Nutzer &amp; Rollen</h2>
+{% if fehler %}<div class="err">{{ fehler }}</div>{% endif %}
+<div class="box"><h3>Zugang für eine Person vergeben</h3>
+<p class="muted">Die Person meldet sich mit ihrem Microsoft-Konto an und hat dann sofort die gewählte Rolle.</p>
+<form class="inline" method="post" action="/nutzer"><input type="hidden" name="csrf" value="{{ csrf }}">
+<input name="email" type="email" placeholder="vorname.nachname@…" required size="32">
+<select name="rolle">{% for r in Rolle %}<option>{{ r.value }}</option>{% endfor %}</select>
+<label class="muted">gültig bis <input type="date" name="gueltig_bis"></label><button>Zugang vergeben</button></form></div>
+<table><tr><th>Name</th><th>E-Mail</th><th>Letzter Login</th><th>Rolle, Gültigkeit, Status</th></tr>
+{% for n in alle %}<tr><td>{{ n.name or "–" }}</td><td>{{ n.email }}</td><td class="muted">{{ n.letzter_login.strftime("%d.%m.%Y %H:%M") if n.letzter_login else "noch nie" }}</td>
+<td><form class="inline" method="post" action="/nutzer/{{ n.id }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+<select name="rolle"><option value="">keine Rolle</option>{% for r in Rolle %}<option {{ "selected" if n.rolle==r }}>{{ r.value }}</option>{% endfor %}</select>
+<input type="date" name="gueltig_bis" value="{{ n.gueltig_bis or '' }}">
+<select name="aktiv"><option value="1" {{ "selected" if n.aktiv }}>aktiv</option><option value="" {{ "selected" if not n.aktiv }}>gesperrt</option></select>
+<button>Speichern</button></form></td></tr>{% endfor %}</table>
+<p class="muted">Rollen: Admin verwaltet Nutzer · Compliance prüft und gibt weiter · Lesen sieht Register und Dokumente · Auditor liest befristet inkl. Protokoll.</p>
+{% endblock %}

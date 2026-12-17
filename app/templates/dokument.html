@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block content %}
+<p><a href="/">← Register</a></p><h2>{{ d.typ.value }} {{ d.nummer or "" }} <span class="pill {{ d.status.value }}">{{ d.status.value }}</span></h2>
+{% if d.weitergebbar == False %}<div class="err">Auf 360 Jet Fuel ausgestellt: nicht an Kunden weitergeben.</div>{% endif %}
+<div class="box"><table>
+<tr><th>Bereich</th><td>{{ d.bereich.value }}</td><th>Version</th><td>{{ d.version }}</td></tr>
+<tr><th>Lieferant</th><td>{{ parteien.get(d.lieferant_id, "") }}</td><th>Kunde</th><td>{{ parteien.get(d.kunde_id, "") }}</td></tr>
+<tr><th>Empfänger (laut Dokument)</th><td>{{ d.empfaenger_name or "" }}</td><th>Flughafen/Land</th><td>{{ d.flughafen_land or "" }}</td></tr>
+<tr><th>Periode</th><td>{{ d.periode_label or "" }}</td><th>Menge</th><td>{{ d.menge or "" }} {{ d.einheit or "" }}</td></tr>
+<tr><th>Zugrunde liegende PoS</th><td>{{ d.pos_nummer_zugrunde or "" }}</td><th>Schema der Abgabe</th><td>{{ d.schema_abgabe or "" }}</td></tr>
+<tr><th>Abgabedatum</th><td>{{ d.abgabedatum or "" }}</td><th>Ausstellungsdatum</th><td>{{ d.ausstellungsdatum or "" }}</td></tr>
+<tr><th>Bemerkung</th><td colspan="3">{{ d.bemerkung or "" }}</td></tr></table></div>
+<div class="box"><h3>Original</h3>
+{% if datei %}<p><a href="/datei/{{ datei.id }}">{{ datei.originalname }}</a> · {{ (datei.groesse/1024)|round(1) }} KB<br>
+<span class="muted">SHA-256 {{ datei.sha256 }}</span>{% if datei.sharepoint_url %} · <a href="{{ datei.sharepoint_url }}">in SharePoint</a>{% endif %}</p>{% endif %}
+{% if mail %}<p class="muted">Mail von {{ mail.absender }} am {{ mail.eingang }} · „{{ mail.betreff }}“</p>{% endif %}
+{% if not datei and d.ablage_pfad %}<p><a href="{{ d.ablage_pfad }}">Ablage 2026</a></p>{% endif %}</div>
+<div class="box"><h3>Prüfungen</h3>{% for c in checks %}<p>{{ c.art }}: <b>{{ c.ergebnis }}</b> {{ c.detail or "" }} <span class="muted">({{ c.durch }}, {{ c.zeitpunkt }})</span></p>{% else %}<p class="muted">Noch keine Prüfungen.</p>{% endfor %}</div>
+<div class="box"><h3>Verlauf</h3>{% for p in verlauf %}<p class="muted">{{ p.zeitpunkt }} · {{ p.nutzer }} · {{ p.aktion }}</p>{% endfor %}</div>
+{% endblock %}

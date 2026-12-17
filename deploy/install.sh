@@ -21,6 +21,9 @@ if [ ! -f secrets/graph_cert.pem ]; then
   chmod 600 secrets/key.pem secrets/graph_cert.pem
   echo "Zertifikat erzeugt"
 fi
+if grep -q '^SESSION_SECRET=$' .env; then
+  sed -i "s/^SESSION_SECRET=$/SESSION_SECRET=$(openssl rand -hex 32)/" .env
+fi
 thumb=$(openssl x509 -in secrets/cert.pem -noout -fingerprint -sha1 | sed 's/.*=//;s/://g')
 if grep -q '^CLIENT_CERT_THUMBPRINT=$' .env; then
   sed -i "s/^CLIENT_CERT_THUMBPRINT=$/CLIENT_CERT_THUMBPRINT=$thumb/" .env

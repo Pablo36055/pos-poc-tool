@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}PoS/PoC-Ablage{% endblock %} · 360 Jet Fuel</title>
+<style>
+:root{--ink:#1d2330;--muted:#5d6675;--line:#dde2ea;--bg:#f6f7f9;--acc:#1f5fbf;--warn:#b35c00;--bad:#b3261e;--ok:#1e7d32}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:10px 24px;display:flex;gap:24px;align-items:center}
+header b{font-size:15px}header nav a{margin-right:16px;color:var(--ink);text-decoration:none}header nav a:hover{color:var(--acc)}
+header .me{margin-left:auto;color:var(--muted)}main{padding:20px 24px;max-width:1400px}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid var(--line)}th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#fafbfc;font-weight:600;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#eef1f5}
+.pill.Pruefliste{background:#fff1e0;color:var(--warn)}.pill.abgelegt{background:#e6f4ea;color:var(--ok)}.pill.Dublette,.pill.ersetzt{color:var(--muted)}
+.nogo{color:var(--bad);font-weight:600}form.inline{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+input,select,button{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:#fff}
+button{background:var(--acc);color:#fff;border-color:var(--acc);cursor:pointer}a{color:var(--acc)}
+.box{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}.muted{color:var(--muted)}
+.err{background:#fdecea;color:var(--bad);padding:8px 12px;border-radius:6px;margin-bottom:12px}
+</style></head><body>
+<header><b>PoS/PoC-Ablage</b>
+{% if user %}<nav><a href="/">Register</a><a href="/pruefliste">Prüfliste</a>
+{% if user.rolle == Rolle.ADMIN %}<a href="/nutzer">Nutzer &amp; Rollen</a>{% endif %}
+{% if user.rolle in (Rolle.ADMIN, Rolle.AUDITOR) %}<a href="/protokoll">Protokoll</a>{% endif %}</nav>
+<span class="me">{{ user.name or user.email }} · {{ user.rolle.value if user.rolle else "keine Rolle" }} · <a href="/logout">Abmelden</a></span>{% endif %}
+</header><main>{% block content %}{% endblock %}</main></body></html>

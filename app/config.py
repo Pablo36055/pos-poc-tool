@@ -25,6 +25,12 @@ class Settings(BaseSettings):
     storage_dir: str = "./data/originals"
     poll_seconds: int = 900
 
+    # Web-Oberflaeche (Phase 3)
+    public_url: str = "http://localhost:8000"      # z.B. https://iscc.360jetfuel.com
+    session_secret: str = ""                       # langer Zufallswert, install.sh setzt ihn
+    admin_emails: str = ""                         # Komma-Liste: erhalten beim ersten Login die Rolle Admin
+    auth_disabled: bool = False                    # nur fuer lokale Entwicklung
+
 
 @lru_cache
 def get_settings() -> Settings:

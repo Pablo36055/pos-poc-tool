@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block content %}
+<h2>Protokoll</h2><p class="muted">Letzte 500 Einträge. Das Protokoll kann nicht geändert oder gelöscht werden.</p>
+<table><tr><th>Zeit (UTC)</th><th>Wer</th><th>Aktion</th><th>Objekt</th><th>Alt</th><th>Neu</th></tr>
+{% for p in eintraege %}<tr><td>{{ p.zeitpunkt.strftime("%d.%m.%Y %H:%M:%S") }}</td><td>{{ p.nutzer }}</td><td>{{ p.aktion }}</td><td>{{ p.tabelle }} {{ p.datensatz_id or "" }}</td><td class="muted">{{ p.alt or "" }}</td><td class="muted">{{ p.neu or "" }}</td></tr>{% endfor %}</table>
+{% endblock %}
