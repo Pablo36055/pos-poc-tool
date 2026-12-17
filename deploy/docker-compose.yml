@@ -1,0 +1,45 @@
+# Start auf dem VPS:  cd deploy && docker compose --env-file ../.env up -d --build
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: posoc
+      POSTGRES_USER: posoc
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD fehlt}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    # kein Port nach aussen: nur im internen Docker-Netz erreichbar
+
+  worker:
+    build: ..
+    restart: unless-stopped
+    command: ["python", "-m", "app.worker"]
+    env_file: ../.env
+    environment:
+      STORAGE_DIR: /data/originals
+      CLIENT_CERT_PATH: /run/secrets/graph_cert.pem
+    volumes: [originals:/data/originals]
+    secrets: [graph_cert.pem]
+    depends_on: [db]
+
+  api:
+    build: ..
+    restart: unless-stopped
+    env_file: ../.env
+    environment:
+      STORAGE_DIR: /data/originals
+    volumes: [originals:/data/originals:ro]
+    # Phase 1: nur lokal auf dem Server erreichbar (SSH-Tunnel). Oeffentlich erst mit Entra-Login (Phase 3).
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on: [db]
+
+# Taegliches Backup (Datenbank + Originale) laeuft per Cron auf dem Host, siehe docs/SETUP.md,
+# damit es auf einen zweiten Ort kopiert werden kann.
+
+secrets:
+  graph_cert.pem:
+    file: ../secrets/graph_cert.pem
+
+volumes:
+  pgdata:
+  originals:
